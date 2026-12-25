@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TruePitch — Voice &amp; Instrument Tuner | Sur pakdo, needle centre</title>
+<meta name="description" content="TruePitch listens through your microphone and finds the exact note, frequency and cents sharp or flat. Guitar strings, reference tones, pitch practice and session history — 100% in your browser.">
+<meta property="og:title" content="TruePitch — Voice & Instrument Tuner">
+<meta property="og:description" content="Sing or play. TruePitch hears the note, shows the cents, and locks when you are in tune.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e120f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230e120f'/%3E%3Cpath d='M22 8v28a10 10 0 0 0 20 0V8h-7v28a3 3 0 0 1-6 0V8z' fill='%23e8e3d3'/%3E%3Crect x='29' y='44' width='6' height='14' fill='%237fb069'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="keys" aria-hidden="true"><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i><i class="b"></i><i></i></div>
+<header class="top">
+  <a class="brand" href="#" aria-label="TruePitch home"><span class="fork" aria-hidden="true">Ψ</span><span>TRUE<em>PITCH</em></span></a>
+  <p class="top-note">Tuning room · No. 69</p>
+  <button id="copyBtn" class="ghost" type="button">Copy summary</button>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="kicker">Voice &amp; instrument tuner — microphone DSP, in your browser</p>
+    <h1>Sur pakdo.<br><span>Needle centre.</span></h1>
+    <p class="lede">Sing a note or pluck a string. TruePitch <strong>listens to the real sound</strong>, measures its frequency with autocorrelation, and tells you exactly how many cents sharp or flat you are. Nothing is recorded or uploaded.</p>
+    <div class="hero-actions">
+      <button id="micBtn" class="primary" type="button">● Start listening</button>
+      <button id="demoBtn" class="secondary" type="button">Try demo tone A4</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Microphone is off. Start listening, or try the demo tone first.</p>
+  </section>
+
+  <section class="stage reveal" aria-label="Live tuner">
+    <div class="staff" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="readout">
+      <div class="note-wrap"><span id="noteName">—</span><small id="noteOctave">waiting for sound</small></div>
+      <div class="freq"><b id="freq">0.0</b><span>Hz measured</span></div>
+      <div class="target"><b id="targetFreq">—</b><span>Hz target</span></div>
+      <div class="cents"><b id="cents">—</b><span>cents</span></div>
+    </div>
+
+    <div class="dial" role="img" aria-label="Tuning dial. Centre is in tune, left is flat, right is sharp.">
+      <svg viewBox="0 0 560 250" aria-hidden="true">
+        <path d="M40 225 A245 245 0 0 1 520 225" class="arc"/>
+        <path d="M255 18 A245 245 0 0 1 305 18" class="arc-good"/>
+        <g id="ticks"></g>
+        <g id="needle"><line x1="280" y1="225" x2="280" y2="42"/><circle cx="280" cy="225" r="13"/></g>
+      </svg>
+      <div class="dial-labels"><span>−50 flat</span><b id="verdict">LISTENING ROOM QUIET</b><span>sharp +50</span></div>
+    </div>
+
+    <canvas id="wave" width="900" height="150" aria-label="Live sound waveform"></canvas>
+    <div class="meter-row">
+      <span>Signal</span><div class="meter"><i id="levelBar"></i></div><b id="levelText">0%</b>
+      <span>Stability</span><div class="meter sage"><i id="stableBar"></i></div><b id="stableText">—</b>
+    </div>
+    <div id="historyStrip" class="history" aria-label="Recent pitch readings"></div>
+  </section>
+
+  <section class="grid">
+    <article class="panel reveal">
+      <p class="panel-no">01 / Strings</p><h2>Guitar, string by string</h2>
+      <p>Tap a string to hear its reference tone and set it as your target. Then pluck and bring the needle home.</p>
+      <div id="strings" class="strings"></div>
+      <label class="a4">Concert pitch A4 <output id="a4Out">440 Hz</output>
+        <input id="a4" type="range" min="415" max="466" step="1" value="440">
+      </label>
+      <p class="fine">415 Hz = Baroque pitch · 440 Hz = modern standard · 442–444 Hz = many orchestras.</p>
+    </article>
+
+    <article class="panel reveal">
+      <p class="panel-no">02 / Practice</p><h2>Hold the note</h2>
+      <p>TruePitch picks a target note. Sing or play it and stay within ±8 cents for one full second to score.</p>
+      <div class="challenge"><span>Target</span><b id="challengeNote">E4</b><small id="challengeFreq">329.6 Hz</small></div>
+      <div class="hold"><i id="holdBar"></i></div>
+      <div class="row">
+        <button id="newChallenge" class="secondary" type="button">New target</button>
+        <button id="hearChallenge" class="ghost dark" type="button">Hear it</button>
+        <button id="demoChallenge" class="ghost dark" type="button">Demo: sing it for me</button>
+      </div>
+      <p id="challengeMsg" class="fine" aria-live="polite">Score 0 · Best streak 0</p>
+    </article>
+
+    <article class="panel reveal wide">
+      <p class="panel-no">03 / Reference piano</p><h2>One octave, honest tones</h2>
+      <p>Tap a key (or press A W S E D F T G Y H U J K). Every tone is synthesised live — no audio files.</p>
+      <div id="piano" class="piano" role="group" aria-label="Reference piano, C4 to C5"></div>
+    </article>
+
+    <article class="panel reveal">
+      <p class="panel-no">04 / Session</p><h2>Your tuning log</h2>
+      <dl class="stats">
+        <div><dt>Readings</dt><dd id="statReadings">0</dd></div>
+        <div><dt>In tune (±8¢)</dt><dd id="statInTune">—</dd></div>
+        <div><dt>Notes found</dt><dd id="statNotes">0</dd></div>
+        <div><dt>Best lock</dt><dd id="statLock">0.0s</dd></div>
+      </dl>
+      <div class="row"><button id="saveSession" class="secondary" type="button">Save session</button><button id="resetSession" class="ghost dark" type="button">Reset</button></div>
+      <ul id="savedList" class="saved"></ul>
+    </article>
+
+    <article class="panel reveal">
+      <p class="panel-no">05 / How it hears</p><h2>No guesswork</h2>
+      <ol class="how">
+        <li><b>Autocorrelation</b> compares the microphone waveform with delayed copies of itself; the delay that matches best is the period.</li>
+        <li><b>Frequency</b> = sample rate ÷ period, smoothed over recent frames, with a volume gate so room noise is ignored.</li>
+        <li><b>Cents</b> = 1200 × log<sub>2</sub>(measured ÷ target). 100 cents = one semitone; ±8 cents sounds in tune to most ears.</li>
+      </ol>
+      <p class="fine">Best results: one note at a time, close to the mic, quiet room. Chords and very low notes below ~60 Hz are harder for any phone microphone.</p>
+    </article>
+  </section>
+</main>
+<footer><span>TruePitch — built by Siddhesh</span><span>Audio never leaves this tab</span></footer>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js?v=1" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="gsap-enhance.js?v=1" defer></script>
+</body>
+</html>
